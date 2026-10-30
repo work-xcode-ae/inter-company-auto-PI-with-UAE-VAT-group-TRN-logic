@@ -242,3 +242,12 @@ app_license = "mit"
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+
+# Document Events
+# ---------------
+doc_events = {
+	"Sales Invoice": {
+		"on_submit": "xcode_interco.utils.inter_company.handle_inter_company_invoice",
+		"on_cancel": "xcode_interco.utils.inter_company.handle_inter_company_invoice",
+	}
+}
