@@ -74,16 +74,38 @@ def _create_inter_company_pi(doc):
 		)
 		vat_label = "Zero VAT (Same TRN Group)"
 	else:
-		sales_tax_title = frappe.db.get_value(
-			"Sales Taxes and Charges Template",
-			doc.taxes_and_charges,
-			"title"
-		)
-		tax_template = frappe.db.get_value(
-			"Purchase Taxes and Charges Template",
-			{"title": sales_tax_title, "company": target_company},
-			"name"
-		)
+		tax_template = None
+
+		# Level 1: Match by SI tax template title (normal flow)
+		if doc.taxes_and_charges:
+			sales_tax_title = frappe.db.get_value(
+				"Sales Taxes and Charges Template",
+				doc.taxes_and_charges,
+				"title"
+			)
+			if sales_tax_title:
+				tax_template = frappe.db.get_value(
+					"Purchase Taxes and Charges Template",
+					{"title": sales_tax_title, "company": target_company},
+					"name"
+				)
+
+		# Level 2: Use default purchase tax template for target company
+		if not tax_template:
+			tax_template = frappe.db.get_value(
+				"Purchase Taxes and Charges Template",
+				{"company": target_company, "is_default": 1},
+				"name"
+			)
+
+		# Level 3: Find any 5% VAT template for target company
+		if not tax_template:
+			tax_template = frappe.db.get_value(
+				"Purchase Taxes and Charges Template",
+				{"company": target_company, "title": ["like", "%5%"]},
+				"name"
+			)
+
 		vat_label = "5% VAT (Different TRN)"
 
 	if tax_template:
