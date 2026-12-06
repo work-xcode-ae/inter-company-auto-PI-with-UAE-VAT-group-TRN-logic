@@ -51,6 +51,7 @@ def _create_inter_company_pi(doc):
 	pi = frappe.new_doc("Purchase Invoice")
 	pi.company      = target_company
 	pi.supplier     = supplier
+	pi.set_posting_time = 1
 	pi.posting_date = doc.posting_date
 	pi.due_date     = doc.due_date
 	pi.update_stock = 0
@@ -135,6 +136,10 @@ def _create_inter_company_pi(doc):
 		pi.additional_discount_percentage = doc.additional_discount_percentage
 	elif doc.discount_amount:
 		pi.discount_amount = doc.discount_amount
+
+	# Safety: due date must not be before posting date
+	if pi.due_date and pi.posting_date and str(pi.due_date) < str(pi.posting_date):
+		pi.due_date = pi.posting_date
 
 	pi.inter_company_invoice_reference = doc.name
 
