@@ -128,6 +128,14 @@ def _create_inter_company_pi(doc):
 		)
 
 	# 7. Store reference for cancellation
+	# Copy invoice-level (additional) discount from the Sales Invoice
+	if doc.apply_discount_on:
+		pi.apply_discount_on = doc.apply_discount_on
+	if doc.additional_discount_percentage:
+		pi.additional_discount_percentage = doc.additional_discount_percentage
+	elif doc.discount_amount:
+		pi.discount_amount = doc.discount_amount
+
 	pi.inter_company_invoice_reference = doc.name
 
 	# 8. Insert and submit
